@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐱 Meow Music Band 🎵</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff8fb1;
+    --soft-pink: #ffd6e7;
+    --lilac: #c9a7eb;
+    --mint: #a8e6cf;
+    --yellow: #ffd93d;
+    --peach: #ffb347;
+    --sky: #a8d8ea;
+    --cream: #fff9f0;
+    --deep-pink: #e75480;
+    --shadow: rgba(255,143,177,0.3);
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+font-family: ‘Nunito’, sans-serif;
+background: var(–cream);
+min-height: 100vh;
+overflow-x: hidden;
+cursor: url(“data:image/svg+xml,%3Csvg xmlns=‘http://www.w3.org/2000/svg’ width=‘32’ height=‘32’ viewBox=‘0 0 32 32’%3E%3Ctext y=‘26’ font-size=‘26’%3E🐾%3C/text%3E%3C/svg%3E”), auto;
+}
+
+/* Animated background */
+.bg-layer {
+position: fixed; inset: 0; z-index: 0;
+background:
+radial-gradient(ellipse at 20% 20%, #ffd6e780 0%, transparent 50%),
+radial-gradient(ellipse at 80% 80%, #c9a7eb50 0%, transparent 50%),
+radial-gradient(ellipse at 50% 50%, #a8e6cf30 0%, transparent 70%);
+animation: bgPulse 8s ease-in-out infinite alternate;
+}
+@keyframes bgPulse {
+from { filter: hue-rotate(0deg); }
+to { filter: hue-rotate(20deg); }
+}
+
+/* Floating music notes */
+.note {
+position: fixed;
+font-size: 1.5rem;
+opacity: 0;
+pointer-events: none;
+z-index: 1;
+animation: floatNote linear infinite;
+}
+@keyframes floatNote {
+0% { opacity: 0; transform: translateY(100vh) rotate(0deg); }
+10% { opacity: 0.7; }
+90% { opacity: 0.7; }
+100% { opacity: 0; transform: translateY(-50px) rotate(360deg); }
+}
+
+/* Stars */
+.star {
+position: fixed;
+pointer-events: none;
+z-index: 1;
+font-size: 1rem;
+animation: twinkle 2s ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+from { opacity: 0.2; transform: scale(0.8); }
+to { opacity: 1; transform: scale(1.2); }
+}
+
+/* Main layout */
+.wrapper {
+position: relative; z-index: 2;
+max-width: 1000px;
+margin: 0 auto;
+padding: 20px;
+}
+
+/* Header */
+header {
+text-align: center;
+padding: 30px 0 10px;
+}
+header h1 {
+font-family: ‘Pacifico’, cursive;
+font-size: clamp(2.5rem, 7vw, 5rem);
+background: linear-gradient(135deg, var(–deep-pink), var(–lilac), var(–peach));
+-webkit-background-clip: text; -webkit-text-fill-color: transparent;
+background-clip: text;
+text-shadow: none;
+filter: drop-shadow(3px 3px 0px rgba(231,84,128,0.2));
+animation: titleWobble 3s ease-in-out infinite;
+}
+@keyframes titleWobble {
+0%,100% { transform: rotate(-1deg); }
+50% { transform: rotate(1deg); }
+}
+header p {
+color: var(–deep-pink);
+font-size: 1.1rem;
+font-weight: 700;
+margin-top: 8px;
+letter-spacing: 0.05em;
+}
+
+/* Score / music bar */
+.hud {
+display: flex;
+justify-content: center;
+gap: 20px;
+margin: 20px 0;
+flex-wrap: wrap;
+}
+.hud-pill {
+background: white;
+border: 3px solid var(–pink);
+border-radius: 50px;
+padding: 8px 22px;
+font-weight: 900;
+font-size: 1rem;
+color: var(–deep-pink);
+box-shadow: 4px 4px 0 var(–shadow);
+display: flex; align-items: center; gap: 6px;
+}
+
+/* Music controls */
+.controls {
+display: flex; justify-content: center; gap: 12px;
+margin-bottom: 30px; flex-wrap: wrap;
+}
+.btn {
+background: linear-gradient(135deg, var(–pink), var(–peach));
+border: none; border-radius: 50px;
+padding: 12px 28px;
+font-family: ‘Nunito’, sans-serif;
+font-weight: 900; font-size: 1rem;
+color: white;
+cursor: pointer;
+box-shadow: 4px 4px 0 var(–deep-pink);
+transition: transform 0.1s, box-shadow 0.1s;
+letter-spacing: 0.03em;
+}
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(–deep-pink); }
+.btn.playing { background: linear-gradient(135deg, var(–mint), var(–sky)); box-shadow: 4px 4px 0 #5a9; }
+.btn-small {
+background: white;
+border: 3px solid var(–lilac);
+color: var(–lilac);
+box-shadow: 3px 3px 0 #c9a7eb80;
+}
+.btn-small:active { box-shadow: 1px 1px 0 #c9a7eb80; }
+
+/* Stage */
+.stage {
+background: linear-gradient(180deg, #fff5f9 0%, #fff9f5 100%);
+border: 4px solid var(–pink);
+border-radius: 30px;
+box-shadow: 8px 8px 0 var(–shadow), inset 0 0 40px rgba(255,215,230,0.3);
+padding: 30px 20px;
+position: relative;
+overflow: hidden;
+}
+
+/* Stage decorations */
+.stage::before {
+content: ‘’;
+position: absolute; top: 0; left: 0; right: 0; height: 12px;
+background: repeating-linear-gradient(90deg, var(–pink) 0 20px, var(–yellow) 20px 40px, var(–lilac) 40px 60px, var(–mint) 60px 80px);
+border-radius: 26px 26px 0 0;
+}
+
+.stage-floor {
+position: absolute; bottom: 0; left: 0; right: 0; height: 50px;
+background: linear-gradient(180deg, transparent, rgba(255,143,177,0.15));
+border-radius: 0 0 26px 26px;
+}
+
+/* Spotlight */
+.spotlight {
+position: absolute; top: -10px;
+width: 200px; height: 300px;
+background: radial-gradient(ellipse at top, rgba(255,255,200,0.4) 0%, transparent 70%);
+transform: rotate(-10deg);
+pointer-events: none;
+transition: left 1s ease;
+}
+
+/* Cat grid */
+.cats-grid {
+display: flex;
+justify-content: center;
+align-items: flex-end;
+gap: 15px;
+flex-wrap: wrap;
+padding-top: 20px;
+min-height: 260px;
+}
+
+/* Cat card */
+.cat-card {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 8px;
+cursor: pointer;
+user-select: none;
+transition: transform 0.15s;
+}
+.cat-card:hover { transform: translateY(-5px); }
+.cat-card:active { transform: scale(0.93); }
+
+.cat-body {
+width: 110px;
+height: 120px;
+position: relative;
+display: flex;
+flex-direction: column;
+align-items: center;
+}
+
+/* SVG Cat */
+.cat-svg {
+width: 100%;
+height: 100%;
+transition: transform 0.1s;
+filter: drop-shadow(2px 4px 4px rgba(0,0,0,0.08));
+}
+
+/* Dance animations */
+.cat-card.dancing .cat-svg { animation: dance 0.5s ease-in-out infinite alternate; }
+.cat-card.dancing-2 .cat-svg { animation: dance2 0.4s ease-in-out infinite alternate; }
+.cat-card.dancing-3 .cat-svg { animation: dance3 0.6s ease-in-out infinite alternate; }
+.cat-card.playing-instrument .cat-svg { animation: play 0.3s ease-in-out infinite alternate; }
+
+@keyframes dance {
+from { transform: rotate(-8deg) translateY(0); }
+to { transform: rotate(8deg) translateY(-8px); }
+}
+@keyframes dance2 {
+from { transform: scaleX(1) translateY(0); }
+to { transform: scaleX(0.92) translateY(-10px); }
+}
+@keyframes dance3 {
+from { transform: rotate(5deg) scale(1); }
+to { transform: rotate(-5deg) scale(1.05); }
+}
+@keyframes play {
+from { transform: translateY(0) rotate(-3deg); }
+to { transform: translateY(-5px) rotate(3deg); }
+}
+
+/* Beat bounce - synced to music */
+.beat-bounce .cat-svg {
+animation: beat 0.5s ease-in-out infinite !important;
+}
+@keyframes beat {
+0%,100% { transform: translateY(0) scaleY(1); }
+50% { transform: translateY(-12px) scaleY(1.05); }
+}
+
+.cat-name {
+font-family: ‘Pacifico’, cursive;
+font-size: 0.85rem;
+color: var(–deep-pink);
+background: white;
+border: 2px solid var(–pink);
+border-radius: 20px;
+padding: 3px 12px;
+box-shadow: 2px 2px 0 var(–shadow);
+}
+
+.instrument-label {
+font-size: 0.72rem;
+font-weight: 700;
+color: var(–lilac);
+letter-spacing: 0.05em;
+text-transform: uppercase;
+}
+
+/* Click burst */
+.burst {
+position: fixed;
+pointer-events: none;
+z-index: 999;
+font-size: 2rem;
+animation: burstAnim 0.8s ease-out forwards;
+}
+@keyframes burstAnim {
+0% { transform: scale(0) rotate(0); opacity: 1; }
+100% { transform: scale(2.5) rotate(30deg) translateY(-40px); opacity: 0; }
+}
+
+/* Equalizer */
+.eq-bar-wrapper {
+display: flex; justify-content: center; align-items: flex-end;
+gap: 4px; height: 40px; margin: 20px 0 5px;
+}
+.eq-bar {
+width: 8px;
+background: linear-gradient(to top, var(–deep-pink), var(–lilac));
+border-radius: 4px 4px 0 0;
+animation: eqAnim 0.4s ease-in-out infinite alternate;
+min-height: 4px;
+}
+@keyframes eqAnim {
+from { height: var(–min-h); }
+to { height: var(–max-h); }
+}
+.eq-bar:nth-child(1) { –min-h: 8px; –max-h: 30px; animation-delay: 0s; }
+.eq-bar:nth-child(2) { –min-h: 15px; –max-h: 38px; animation-delay: 0.07s; }
+.eq-bar:nth-child(3) { –min-h: 5px; –max-h: 35px; animation-delay: 0.14s; }
+.eq-bar:nth-child(4) { –min-h: 20px; –max-h: 40px; animation-delay: 0.21s; }
+.eq-bar:nth-child(5) { –min-h: 10px; –max-h: 28px; animation-delay: 0.28s; }
+.eq-bar:nth-child(6) { –min-h: 18px; –max-h: 36px; animation-delay: 0.35s; }
+.eq-bar:nth-child(7) { –min-h: 6px; –max-h: 32px; animation-delay: 0.42s; }
+.eq-bar:nth-child(8) { –min-h: 22px; –max-h: 40px; animation-delay: 0.49s; }
+
+.eq-bar.paused { animation-play-state: paused; height: 4px; }
+
+/* Song selector */
+.song-picker {
+display: flex; justify-content: center; gap: 10px;
+flex-wrap: wrap; margin: 15px 0;
+}
+.song-btn {
+background: white;
+border: 2px solid var(–mint);
+border-radius: 20px;
+padding: 6px 16px;
+cursor: pointer;
+font-family: ‘Nunito’, sans-serif;
+font-weight: 700;
+font-size: 0.85rem;
+color: #5a9;
+transition: all 0.15s;
+}
+.song-btn:hover, .song-btn.active {
+background: var(–mint);
+color: white;
+box-shadow: 2px 2px 0 #5a9;
+}
+
+/* Paw prints trail */
+.paw {
+position: fixed;
+pointer-events: none;
+z-index: 999;
+font-size: 1.2rem;
+animation: pawFade 1s ease-out forwards;
+}
+@keyframes pawFade {
+from { opacity: 0.8; transform: scale(1) rotate(var(–rot)); }
+to { opacity: 0; transform: scale(0.5) rotate(var(–rot)); }
+}
+
+/* Instructions */
+.instructions {
+text-align: center;
+color: #c9a7eb;
+font-weight: 700;
+font-size: 0.9rem;
+margin-top: 15px;
+letter-spacing: 0.03em;
+}
+
+/* Volume slider */
+input[type=range] {
+accent-color: var(–pink);
+cursor: pointer;
+width: 100px;
+}
+</style>
+
+</head>
+<body>
+<div class="bg-layer"></div>
+
+<!-- Floating music notes -->
+
+<div id="notes-container"></div>
+<div id="stars-container"></div>
+
+<div class="wrapper">
+  <header>
+    <h1>🐱 Meow Music Band 🎵</h1>
+    <p>✨ Click the kitties to make them sing! ✨</p>
+  </header>
+
+  <div class="hud">
+    <div class="hud-pill">🌟 Clicks: <span id="score">0</span></div>
+    <div class="hud-pill">🎵 Combo: <span id="combo">x1</span></div>
+    <div class="hud-pill">🐾 Meows: <span id="meows">0</span></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="playBtn" onclick="toggleMusic()">▶ Play Music</button>
+    <button class="btn btn-small" onclick="allDance()">💃 All Dance!</button>
+    <button class="btn btn-small" onclick="randomSolo()">⭐ Solo!</button>
+    <label class="hud-pill" style="gap:8px; font-size:0.9rem;">🔊 <input type="range" id="volSlider" min="0" max="100" value="60" oninput="setVolume(this.value)"></label>
+  </div>
+
+  <div class="song-picker">
+    <button class="song-btn active" onclick="changeSong(0, this)">🌸 Meow Waltz</button>
+    <button class="song-btn" onclick="changeSong(1, this)">⚡ Cat Rock</button>
+    <button class="song-btn" onclick="changeSong(2, this)">🌙 Purr Jazz</button>
+    <button class="song-btn" onclick="changeSong(3, this)">🌈 Nyan Pop</button>
+  </div>
+
+  <div class="eq-bar-wrapper" id="eq">
+    <div class="eq-bar paused"></div>
+    <div class="eq-bar paused"></div>
+    <div class="eq-bar paused"></div>
+    <div class="eq-bar paused"></div>
+    <div class="eq-bar paused"></div>
+    <div class="eq-bar paused"></div>
+    <div class="eq-bar paused"></div>
+    <div class="eq-bar paused"></div>
+  </div>
+
+  <div class="stage">
+    <div class="spotlight" id="spotlight"></div>
+    <div class="stage-floor"></div>
+    <div class="cats-grid" id="catsGrid"></div>
+  </div>
+
+  <p class="instructions">🐾 Click cats to play their instrument! Hold for a solo! 🐾</p>
+</div>
+
+<script>
+// ─── CATS DATA ───────────────────────────────────────────────────────
+const cats = [
+  { name: "Mochi", instrument: "🥁 Drums", color: "#ff8fb1", accent: "#e75480", danceClass: "dancing", note: "C4" },
+  { name: "Pudding", instrument: "🎹 Piano", color: "#c9a7eb", accent: "#9b59b6", danceClass: "dancing-2", note: "E4" },
+  { name: "Boba", instrument: "🎸 Guitar", color: "#a8e6cf", accent: "#27ae60", danceClass: "dancing-3", note: "G4" },
+  { name: "Creme", instrument: "🎺 Trumpet", color: "#ffd93d", accent: "#e67e22", danceClass: "playing-instrument", note: "B4" },
+  { name: "Matcha", instrument: "🎻 Violin", color: "#a8d8ea", accent: "#2980b9", danceClass: "dancing", note: "D5" },
+];
+
+// ─── CAT SVG GENERATOR ───────────────────────────────────────────────
+function catSVG(color, accent, instrument) {
+  const emojis = { "🥁 Drums": "🥁", "🎹 Piano": "🎹", "🎸 Guitar": "🎸", "🎺 Trumpet": "🎺", "🎻 Violin": "🎻" };
+  const emoji = emojis[instrument] || "🎵";
+  return `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" class="cat-svg">
+  <!-- Tail -->
+  <path d="M75 100 Q95 80 90 60 Q92 55 85 58 Q80 78 65 98Z" fill="${color}" stroke="${accent}" stroke-width="1.5"/>
+  <!-- Body -->
+  <ellipse cx="50" cy="95" rx="32" ry="28" fill="${color}" stroke="${accent}" stroke-width="2"/>
+  <!-- Tummy -->
+  <ellipse cx="50" cy="98" rx="18" ry="16" fill="white" opacity="0.6"/>
+  <!-- Instrument on tummy -->
+  <text x="50" y="103" text-anchor="middle" font-size="16">${emoji}</text>
+  <!-- Head -->
+  <circle cx="50" cy="58" r="26" fill="${color}" stroke="${accent}" stroke-width="2"/>
+  <!-- Ears -->
+  <polygon points="28,38 22,18 38,34" fill="${color}" stroke="${accent}" stroke-width="1.5"/>
+  <polygon points="72,38 78,18 62,34" fill="${color}" stroke="${accent}" stroke-width="1.5"/>
+  <!-- Inner ears -->
+  <polygon points="30,36 26,22 37,33" fill="${accent}" opacity="0.5"/>
+  <polygon points="70,36 74,22 63,33" fill="${accent}" opacity="0.5"/>
+  <!-- Face -->
+  <!-- Eyes -->
+  <circle cx="40" cy="56" r="7" fill="white"/>
+  <circle cx="60" cy="56" r="7" fill="white"/>
+  <circle cx="41" cy="56" r="4.5" fill="#222"/>
+  <circle cx="61" cy="56" r="4.5" fill="#222"/>
+  <!-- Eye shine -->
+  <circle cx="43" cy="54" r="1.5" fill="white"/>
+  <circle cx="63" cy="54" r="1.5" fill="white"/>
+  <!-- Cheeks -->
+  <circle cx="34" cy="62" r="5" fill="${accent}" opacity="0.3"/>
+  <circle cx="66" cy="62" r="5" fill="${accent}" opacity="0.3"/>
+  <!-- Nose -->
+  <ellipse cx="50" cy="63" rx="3" ry="2" fill="${accent}" opacity="0.7"/>
+  <!-- Mouth -->
+  <path d="M46,66 Q50,71 54,66" stroke="${accent}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <!-- Whiskers -->
+  <line x1="20" y1="61" x2="38" y2="63" stroke="${accent}" stroke-width="1" opacity="0.6"/>
+  <line x1="20" y1="65" x2="38" y2="65" stroke="${accent}" stroke-width="1" opacity="0.6"/>
+  <line x1="62" y1="63" x2="80" y2="61" stroke="${accent}" stroke-width="1" opacity="0.6"/>
+  <line x1="62" y1="65" x2="80" y2="65" stroke="${accent}" stroke-width="1" opacity="0.6"/>
+  <!-- Legs/paws -->
+  <ellipse cx="35" cy="118" rx="9" ry="6" fill="${color}" stroke="${accent}" stroke-width="1.5"/>
+  <ellipse cx="65" cy="118" rx="9" ry="6" fill="${color}" stroke="${accent}" stroke-width="1.5"/>
+  <!-- Paw toes -->
+  <circle cx="30" cy="117" r="2.5" fill="${color}" stroke="${accent}" stroke-width="1"/>
+  <circle cx="36" cy="114" r="2.5" fill="${color}" stroke="${accent}" stroke-width="1"/>
+  <circle cx="40" cy="117" r="2.5" fill="${color}" stroke="${accent}" stroke-width="1"/>
+  <circle cx="60" cy="117" r="2.5" fill="${color}" stroke="${accent}" stroke-width="1"/>
+  <circle cx="66" cy="114" r="2.5" fill="${color}" stroke="${accent}" stroke-width="1"/>
+  <circle cx="70" cy="117" r="2.5" fill="${color}" stroke="${accent}" stroke-width="1"/>
+</svg>`;
+}
+
+// ─── BUILD CATS ───────────────────────────────────────────────────────
+const grid = document.getElementById('catsGrid');
+cats.forEach((cat, i) => {
+  const card = document.createElement('div');
+  card.className = 'cat-card';
+  card.id = `cat-${i}`;
+  card.innerHTML = `
+    <div class="cat-body">${catSVG(cat.color, cat.accent, cat.instrument)}</div>
+    <div class="cat-name">${cat.name}</div>
+    <div class="instrument-label">${cat.instrument}</div>
+  `;
+  card.addEventListener('click', (e) => onCatClick(e, i));
+  card.addEventListener('mousedown', () => startHold(i));
+  card.addEventListener('mouseup', () => endHold());
+  card.addEventListener('touchstart', (e) => { e.preventDefault(); onCatClick(e, i); startHold(i); });
+  card.addEventListener('touchend', () => endHold());
+  grid.appendChild(card);
+});
+
+// ─── AUDIO ENGINE ─────────────────────────────────────────────────────
+let audioCtx = null;
+let masterGain = null;
+let isPlaying = false;
+let musicInterval = null;
+let currentSong = 0;
+let beatInterval = null;
+let volume = 0.6;
+
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = volume;
+  masterGain.connect(audioCtx.destination);
+}
+
+function playTone(freq, type='sine', dur=0.3, vol=0.3, delay=0) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain); gain.connect(masterGain);
+  osc.type = type;
+  osc.frequency.value = freq;
+  const t = audioCtx.currentTime + delay;
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(vol, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.start(t); osc.stop(t + dur + 0.05);
+}
+
+function playMeow(freq) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain); gain.connect(masterGain);
+  osc.type = 'sine';
+  const t = audioCtx.currentTime;
+  osc.frequency.setValueAtTime(freq * 0.7, t);
+  osc.frequency.linearRampToValueAtTime(freq * 1.3, t + 0.15);
+  osc.frequency.exponentialRampToValueAtTime(freq * 0.9, t + 0.4);
+  gain.gain.setValueAtTime(0.4, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+  osc.start(t); osc.stop(t + 0.55);
+}
+
+const noteFreqs = { C4:261, D4:293, E4:329, F4:349, G4:392, A4:440, B4:493, C5:523, D5:587, E5:659 };
+
+const songs = [
+  // Meow Waltz: gentle 3/4 waltz
+  { name: "Meow Waltz", tempo: 600, pattern: [
+    { freq: 523, type: 'sine', dur: 0.5, vol: 0.3 },
+    { freq: 659, type: 'sine', dur: 0.3, vol: 0.2 },
+    { freq: 784, type: 'sine', dur: 0.3, vol: 0.2 },
+    { freq: 698, type: 'sine', dur: 0.5, vol: 0.3 },
+    { freq: 587, type: 'sine', dur: 0.3, vol: 0.2 },
+    { freq: 523, type: 'sine', dur: 0.5, vol: 0.25 },
+    { freq: 440, type: 'sine', dur: 0.3, vol: 0.2 },
+    { freq: 494, type: 'sine', dur: 0.3, vol: 0.2 },
+  ]},
+  // Cat Rock: energetic
+  { name: "Cat Rock", tempo: 250, pattern: [
+    { freq: 220, type: 'sawtooth', dur: 0.2, vol: 0.3 },
+    { freq: 330, type: 'sawtooth', dur: 0.2, vol: 0.3 },
+    { freq: 440, type: 'sawtooth', dur: 0.2, vol: 0.3 },
+    { freq: 330, type: 'square', dur: 0.2, vol: 0.2 },
+    { freq: 262, type: 'sawtooth', dur: 0.2, vol: 0.3 },
+    { freq: 392, type: 'sawtooth', dur: 0.2, vol: 0.3 },
+  ]},
+  // Purr Jazz
+  { name: "Purr Jazz", tempo: 450, pattern: [
+    { freq: 293, type: 'sine', dur: 0.4, vol: 0.25 },
+    { freq: 370, type: 'sine', dur: 0.2, vol: 0.2 },
+    { freq: 440, type: 'sine', dur: 0.4, vol: 0.25 },
+    { freq: 493, type: 'sine', dur: 0.2, vol: 0.2 },
+    { freq: 392, type: 'triangle', dur: 0.4, vol: 0.25 },
+    { freq: 349, type: 'sine', dur: 0.2, vol: 0.2 },
+    { freq: 330, type: 'sine', dur: 0.6, vol: 0.3 },
+  ]},
+  // Nyan Pop
+  { name: "Nyan Pop", tempo: 200, pattern: [
+    { freq: 659, type: 'square', dur: 0.15, vol: 0.25 },
+    { freq: 740, type: 'square', dur: 0.15, vol: 0.25 },
+    { freq: 831, type: 'square', dur: 0.15, vol: 0.25 },
+    { freq: 988, type: 'square', dur: 0.15, vol: 0.25 },
+    { freq: 1047, type: 'square', dur: 0.15, vol: 0.3 },
+    { freq: 988, type: 'square', dur: 0.15, vol: 0.25 },
+    { freq: 831, type: 'square', dur: 0.15, vol: 0.25 },
+    { freq: 740, type: 'square', dur: 0.15, vol: 0.25 },
+  ]},
+];
+
+let songStep = 0;
+
+function startMusic() {
+  const song = songs[currentSong];
+  clearInterval(musicInterval);
+  songStep = 0;
+  musicInterval = setInterval(() => {
+    const note = song.pattern[songStep % song.pattern.length];
+    playTone(note.freq, note.type, note.dur, note.vol);
+    songStep++;
+  }, song.tempo);
+
+  // Beat sync for dancing
+  clearInterval(beatInterval);
+  beatInterval = setInterval(() => {
+    const catCards = document.querySelectorAll('.cat-card');
+    catCards.forEach((c, i) => {
+      if (Math.random() > 0.5) c.classList.add('beat-bounce');
+      setTimeout(() => c.classList.remove('beat-bounce'), 200);
+    });
+  }, song.tempo * 2);
+}
+
+function stopMusic() {
+  clearInterval(musicInterval);
+  clearInterval(beatInterval);
+  document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('beat-bounce'));
+}
+
+function toggleMusic() {
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  isPlaying = !isPlaying;
+  const btn = document.getElementById('playBtn');
+  const eqBars = document.querySelectorAll('.eq-bar');
+  if (isPlaying) {
+    btn.textContent = '⏸ Pause';
+    btn.classList.add('playing');
+    startMusic();
+    eqBars.forEach(b => b.classList.remove('paused'));
+    makeNotesFloat();
+  } else {
+    btn.textContent = '▶ Play Music';
+    btn.classList.remove('playing');
+    stopMusic();
+    eqBars.forEach(b => b.classList.add('paused'));
+  }
+}
+
+function changeSong(idx, el) {
+  currentSong = idx;
+  document.querySelectorAll('.song-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  if (isPlaying) startMusic();
+}
+
+function setVolume(val) {
+  volume = val / 100;
+  if (masterGain) masterGain.gain.value = volume;
+}
+
+// ─── CLICK INTERACTION ────────────────────────────────────────────────
+let score = 0, meows = 0, combo = 1;
+let comboTimer = null;
+
+function onCatClick(e, i) {
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+
+  const cat = cats[i];
+  const card = document.getElementById(`cat-${i}`);
+
+  // Bump score
+  score++;
+  meows++;
+  combo = Math.min(combo + 1, 8);
+  document.getElementById('score').textContent = score;
+  document.getElementById('combo').textContent = `x${combo}`;
+  document.getElementById('meows').textContent = meows;
+
+  // Reset combo after pause
+  clearTimeout(comboTimer);
+  comboTimer = setTimeout(() => {
+    combo = 1;
+    document.getElementById('combo').textContent = 'x1';
+  }, 2000);
+
+  // Play meow sound for this cat
+  const freq = noteFreqs[cat.note] || 440;
+  playMeow(freq * (combo > 3 ? 1.5 : 1));
+
+  // Add dancing class
+  card.classList.add(cat.danceClass);
+  setTimeout(() => card.classList.remove(cat.danceClass), 1500);
+
+  // Move spotlight
+  const spotlight = document.getElementById('spotlight');
+  const stageRect = document.querySelector('.stage').getBoundingClientRect();
+  const cardRect = card.getBoundingClientRect();
+  spotlight.style.left = (cardRect.left - stageRect.left - 50) + 'px';
+
+  // Burst
+  spawnBurst(e.clientX || cardRect.left + 55, e.clientY || cardRect.top + 60, combo);
+
+  // Paw print trail
+  spawnPaw(e.clientX || cardRect.left, e.clientY || cardRect.top);
+}
+
+let holdTimer = null;
+function startHold(i) {
+  holdTimer = setTimeout(() => {
+    // Solo mode!
+    const cat = cats[i];
+    const card = document.getElementById(`cat-${i}`);
+    card.classList.add('beat-bounce');
+    showToast(`⭐ ${cat.name} SOLO! ⭐`);
+    const freq = noteFreqs[cat.note] || 440;
+    for(let j=0; j<6; j++) {
+      setTimeout(() => playMeow(freq * (1 + j*0.1)), j*120);
+    }
+    setTimeout(() => card.classList.remove('beat-bounce'), 1200);
+  }, 600);
+}
+function endHold() { clearTimeout(holdTimer); }
+
+// ─── BURST EFFECT ─────────────────────────────────────────────────────
+const burstEmojis = ['🌸','⭐','🎵','✨','💖','🎶','🌟','🐾','💫'];
+function spawnBurst(x, y, combo) {
+  const count = Math.min(combo, 5);
+  for(let i=0; i<count; i++) {
+    const el = document.createElement('div');
+    el.className = 'burst';
+    el.textContent = burstEmojis[Math.floor(Math.random()*burstEmojis.length)];
+    el.style.cssText = `left:${x + (Math.random()-0.5)*60}px; top:${y - 20}px; animation-delay:${i*0.08}s`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 900);
+  }
+}
+
+function spawnPaw(x, y) {
+  const el = document.createElement('div');
+  el.className = 'paw';
+  const rot = (Math.random()-0.5)*40;
+  el.style.cssText = `left:${x}px; top:${y}px; --rot:${rot}deg`;
+  el.textContent = '🐾';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1100);
+}
+
+// ─── SPECIAL BUTTONS ─────────────────────────────────────────────────
+function allDance() {
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  cats.forEach((cat, i) => {
+    const card = document.getElementById(`cat-${i}`);
+    card.classList.add(cat.danceClass);
+    const freq = noteFreqs[cat.note] || 440;
+    setTimeout(() => playTone(freq, 'sine', 0.5, 0.3), i * 150);
+    setTimeout(() => card.classList.remove(cat.danceClass), 2000);
+  });
+  showToast('💃 Everybody dance! 🐱');
+}
+
+function randomSolo() {
+  const i = Math.floor(Math.random() * cats.length);
+  const card = document.getElementById(`cat-${i}`);
+  const freq = noteFreqs[cats[i].note] || 440;
+  card.classList.add('beat-bounce');
+  showToast(`🌟 ${cats[i].name}'s SOLO! 🌟`);
+  for(let j=0; j<8; j++) setTimeout(() => playMeow(freq * (1 + j*0.08)), j*100);
+  setTimeout(() => card.classList.remove('beat-bounce'), 1500);
+}
+
+// ─── FLOATING NOTES ───────────────────────────────────────────────────
+const noteSymbols = ['♩','♪','♫','♬','🎵','🎶'];
+function makeNotesFloat() {
+  const container = document.getElementById('notes-container');
+  container.innerHTML = '';
+  for(let i=0; i<12; i++) {
+    const note = document.createElement('div');
+    note.className = 'note';
+    note.textContent = noteSymbols[Math.floor(Math.random()*noteSymbols.length)];
+    note.style.cssText = `
+      left: ${Math.random()*100}vw;
+      animation-duration: ${4 + Math.random()*6}s;
+      animation-delay: ${Math.random()*4}s;
+      font-size: ${1 + Math.random()}rem;
+      color: hsl(${Math.random()*60+300}, 80%, 70%);
+    `;
+    container.appendChild(note);
+  }
+}
+
+// ─── STARS ────────────────────────────────────────────────────────────
+function makeStars() {
+  const container = document.getElementById('stars-container');
+  const starEmojis = ['⭐','✨','💫','🌟'];
+  for(let i=0; i<15; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.textContent = starEmojis[Math.floor(Math.random()*starEmojis.length)];
+    star.style.cssText = `
+      left: ${Math.random()*100}vw;
+      top: ${Math.random()*100}vh;
+      animation-delay: ${Math.random()*2}s;
+      animation-duration: ${1.5 + Math.random()*2}s;
+      font-size: ${0.6 + Math.random()*0.8}rem;
+    `;
+    container.appendChild(star);
+  }
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = `
+    position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+    background: white; border: 3px solid var(--pink);
+    border-radius: 30px; padding: 10px 24px;
+    font-family: 'Pacifico', cursive; font-size: 1.1rem; color: var(--deep-pink);
+    box-shadow: 4px 4px 0 var(--shadow); z-index: 9999;
+    animation: toastIn 0.3s ease;
+  `;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2000);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────
+makeStars();
+
+// Cursor paw trails on mousemove (throttled)
+let lastPaw = 0;
+document.addEventListener('mousemove', (e) => {
+  const now = Date.now();
+  if(now - lastPaw > 400 && Math.random() > 0.7) {
+    spawnPaw(e.clientX, e.clientY);
+    lastPaw = now;
+  }
+});
+</script>
+
+</body>
+</html>
